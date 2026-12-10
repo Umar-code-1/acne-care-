@@ -83,14 +83,14 @@ function PatProfile({ user, setUser, appts = [], analyses = [], refresh, notify,
         </div>
       </section>
 
-      <div className="g2">
-        {/* Closed: only the header row shows. Open: full card with the details. */}
-        <div className="card" style={{ alignSelf: "start" }}>
-          <div className="card-h" style={summaryOpen ? undefined : { borderBottom: "none" }}>
-            <div className="card-t">Account Summary</div>
-            <button type="button" className="profile-collapse-button" onClick={() => setSummaryOpen((open) => !open)} aria-expanded={summaryOpen} aria-label={`${summaryOpen ? "Collapse" : "Expand"} account summary`}><AppIcon name="arrowDown" className={summaryOpen ? "open" : ""} /></button>
-          </div>
-          {summaryOpen && <div className="card-b">
+      {/* Full-width collapsible bar, like Scan History: closed shows only the header. */}
+      <div className="card">
+        <div className="card-h" style={summaryOpen ? undefined : { borderBottom: "none" }}>
+          <div className="card-t">Account Summary</div>
+          <button type="button" className="profile-collapse-button" onClick={() => setSummaryOpen((open) => !open)} aria-expanded={summaryOpen} aria-label={`${summaryOpen ? "Collapse" : "Expand"} account summary`}><AppIcon name="arrowDown" className={summaryOpen ? "open" : ""} /></button>
+        </div>
+        {summaryOpen && <div className="card-b">
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "0.75rem" }}>
             {[
               ["Total Analyses", analyses.length],
               ["Total Appointments", totalAppts],
@@ -100,38 +100,39 @@ function PatProfile({ user, setUser, appts = [], analyses = [], refresh, notify,
               <div
                 key={k}
                 style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  padding: "0.6rem 0",
-                  borderBottom: "1px solid var(--border)",
-                  fontSize: "0.88rem",
+                  padding: "0.85rem 1rem",
+                  border: "1px solid var(--border)",
+                  borderRadius: "10px",
+                  background: "var(--bg)",
                 }}
               >
-                <span style={{ color: "var(--text2)" }}>{k}</span>
-                <strong>{v}</strong>
+                <div style={{ color: "var(--text2)", fontSize: "0.78rem" }}>{k}</div>
+                <div style={{ fontSize: "1.4rem", fontWeight: 700, marginTop: "0.2rem" }}>{v}</div>
               </div>
             ))}
-            {latestAn && (
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  padding: "0.6rem 0",
-                  fontSize: "0.88rem",
-                }}
-              >
-                <span style={{ color: "var(--text2)" }}>Skin Analysis</span>
-                <span
-                  className={`badge b-${latestAn.sev.toLowerCase()}`}
-                >
-                  {latestAn.atype} ({latestAn.sev})
-                </span>
-              </div>
-            )}
-          </div>}
-        </div>
+          </div>
+          {latestAn && (
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: "0.5rem",
+                marginTop: "0.9rem",
+                fontSize: "0.88rem",
+              }}
+            >
+              <span style={{ color: "var(--text2)" }}>Latest Skin Analysis</span>
+              <span className={`badge b-${latestAn.sev.toLowerCase()}`}>
+                {latestAn.atype} ({latestAn.sev})
+              </span>
+            </div>
+          )}
+        </div>}
+      </div>
 
-        <div className="card">
+      <div className="card">
           <div className="card-h">
             <div className="card-t">Skin Analysis Sharing</div>
           </div>
@@ -156,7 +157,6 @@ function PatProfile({ user, setUser, appts = [], analyses = [], refresh, notify,
               during your consultation.
             </div>
           </div>
-        </div>
       </div>
       <ScanHistory analyses={analyses} refresh={refresh} notify={notify} />
     <DataControls notify={notify} refresh={refresh} onLogout={onLogout} />
