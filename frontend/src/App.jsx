@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState, useEffect, useCallback, useRef } from "react";
 import { styles } from "./styles/styles";
+import { clearScanImageCache } from "./components/shared/ScanImage";
 import { STORE_PRODUCTS } from "./data/mockData";
 import API from "./api";
 import AppIcon from "./components/shared/AppIcon";
@@ -334,6 +335,7 @@ useEffect(() => {
 
   const logout = () => {
     dataRequest.current?.abort();
+    clearScanImageCache();
     setLoadingData(false);
     localStorage.removeItem("token");
     sessionStorage.removeItem("token");

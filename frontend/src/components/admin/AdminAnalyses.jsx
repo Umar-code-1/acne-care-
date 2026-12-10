@@ -41,6 +41,7 @@ function AdminAnalyses({ analyses = [] }) {
                     <td>
                       <ScanImage
                         scanId={a._id || a.id}
+                        size="thumb"
                         alt={`${a.pname || "Patient"} scan`}
                         style={{
                           width: 44,

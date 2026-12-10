@@ -251,7 +251,8 @@ const getScanImage = async (req, res) => {
       if (!hasAppointment) return res.status(403).json({ message: "Not authorized to view this patient's image" });
     }
 
-    await sendStoredFile(res, scan.imageUrl, "Image file missing");
+    // ?size=thumb -> small 200px copy for history lists
+    await sendStoredFile(res, scan.imageUrl, "Image file missing", { thumb: req.query.size === "thumb" });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

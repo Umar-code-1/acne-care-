@@ -97,6 +97,7 @@ export default function DocPatients({ appts = [], analyses = [], setPage, setSel
                   }}>
                     <ScanImage
                       scanId={p.analysis._id || p.analysis.id}
+                      size="thumb"
                       alt={`${p.name} latest scan`}
                       style={{
                         width: 52, height: 52, borderRadius: 8, objectFit: 'cover',

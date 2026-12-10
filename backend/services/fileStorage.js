@@ -93,9 +93,48 @@ const localPath = (ref) => {
   return path.join(UPLOAD_ROOT, sub, path.basename(rel));
 };
 
+// Small thumbnails (scan history lists) — a 200px JPEG instead of the multi-MB original.
+// Kept in memory so reopening the history is instant. Entries are dropped on delete.
+const THUMB_CACHE_LIMIT = 500;
+const thumbCache = new Map();
+
+const rememberThumb = (ref, file) => {
+  thumbCache.set(ref, file);
+  if (thumbCache.size > THUMB_CACHE_LIMIT) thumbCache.delete(thumbCache.keys().next().value);
+};
+
+// Cloudinary: signed CDN delivery URL with a resize transformation (fast, cached at the CDN).
+const readCloudThumb = async (ref) => {
+  const { resourceType, publicId } = parseCloudRef(ref);
+  if (resourceType !== "image") return null;
+  const url = cld().url(publicId, {
+    resource_type: "image",
+    type: "authenticated",
+    sign_url: true,
+    secure: true,
+    format: "jpg",
+    transformation: [{ width: 200, height: 200, crop: "fill", quality: "auto" }],
+  });
+  const res = await fetch(url);
+  if (!res.ok) return null;
+  return { buffer: Buffer.from(await res.arrayBuffer()), contentType: "image/jpeg" };
+};
+
 // reference -> { buffer, contentType } ya null agar file nahi mili
-const readFile = async (ref) => {
+// options.thumb: small resized copy for lists (falls back to the original if it can't be made)
+const readFile = async (ref, { thumb = false } = {}) => {
   if (!ref) return null;
+
+  if (thumb) {
+    if (thumbCache.has(ref)) return thumbCache.get(ref);
+    if (ref.startsWith(PREFIX)) {
+      const small = await readCloudThumb(ref).catch(() => null);
+      if (small) {
+        rememberThumb(ref, small);
+        return small;
+      }
+    }
+  }
 
   if (ref.startsWith(PREFIX)) {
     const { resourceType, publicId, format } = parseCloudRef(ref);
@@ -123,6 +162,7 @@ const readFile = async (ref) => {
 // file hatao — fail ho to bas log karo, request na roko
 const deleteFile = async (ref) => {
   if (!ref) return;
+  thumbCache.delete(ref);
   try {
     if (ref.startsWith(PREFIX)) {
       const { resourceType, publicId } = parseCloudRef(ref);
@@ -137,8 +177,8 @@ const deleteFile = async (ref) => {
 };
 
 // protected route se file bhejo
-const sendStoredFile = async (res, ref, missingMessage = "File missing") => {
-  const file = await readFile(ref);
+const sendStoredFile = async (res, ref, missingMessage = "File missing", options = {}) => {
+  const file = await readFile(ref, options);
   if (!file) return res.status(404).json({ message: missingMessage });
   res.set("Content-Type", file.contentType);
   res.set("Cache-Control", "private, no-store");

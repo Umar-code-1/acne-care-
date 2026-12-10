@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import API from "../../api";
 import AppIcon from "./AppIcon";
-import ScanImage from "./ScanImage";
+import ScanImage, { forgetScanImage } from "./ScanImage";
 
 export default function ScanHistory({ analyses = [], refresh, notify }) {
   const [open, setOpen] = useState(null);
@@ -19,6 +19,7 @@ export default function ScanHistory({ analyses = [], refresh, notify }) {
     setBusy(id);
     try {
       const res = await API.delete(`/scans/${id}/image`);
+      forgetScanImage(id);
       notify?.("✅ " + res.data.message);
       setConfirmId(null);
       refresh?.();
@@ -83,6 +84,7 @@ export default function ScanHistory({ analyses = [], refresh, notify }) {
               >
                 <ScanImage
                   scanId={id}
+                  size="thumb"
                   style={{ width: 56, height: 56, borderRadius: 8, objectFit: "cover", flexShrink: 0 }}
                 />
 

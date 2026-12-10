@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import API from "../../api";
 import AppIcon from "./AppIcon";
+import { clearScanImageCache } from "./ScanImage";
 
 export default function DataControls({ onLogout, notify, refresh }) {
   const [busy, setBusy] = useState("");
@@ -25,6 +26,7 @@ export default function DataControls({ onLogout, notify, refresh }) {
     setBusy("images");
     try {
       const res = await API.delete("/auth/my-images");
+      clearScanImageCache();
       notify?.("✅ " + res.data.message);
       setConfirmImages(false);
       refresh?.();
