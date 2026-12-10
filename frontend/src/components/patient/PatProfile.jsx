@@ -84,8 +84,9 @@ function PatProfile({ user, setUser, appts = [], analyses = [], refresh, notify,
       </section>
 
       <div className="g2">
-        <div className="card">
-          <div className="card-h">
+        {/* Closed: only the header row shows. Open: full card with the details. */}
+        <div className="card" style={{ alignSelf: "start" }}>
+          <div className="card-h" style={summaryOpen ? undefined : { borderBottom: "none" }}>
             <div className="card-t">Account Summary</div>
             <button type="button" className="profile-collapse-button" onClick={() => setSummaryOpen((open) => !open)} aria-expanded={summaryOpen} aria-label={`${summaryOpen ? "Collapse" : "Expand"} account summary`}><AppIcon name="arrowDown" className={summaryOpen ? "open" : ""} /></button>
           </div>
